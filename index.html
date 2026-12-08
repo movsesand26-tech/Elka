@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Насколько хорошо ты знаешь Мистера-кофе?</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f7f6;--card:#fff;--text:#17332b;--green:#1f6b4f;--red:#b3293a;--gold:#e0a82e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f201c;--card:#18302a;--text:#eaf3ef;--green:#3d9a74;--red:#e0596a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f201c;--card:#18302a;--text:#eaf3ef;--green:#3d9a74;--red:#e0596a;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 Georgia,serif;overflow-x:hidden}
+main{max-width:460px;margin:auto;padding:24px 16px 190px}
+h1{font-size:28px;line-height:1.2;color:var(--green)}
+.card{background:var(--card);border-radius:18px;padding:20px;animation:in .6s ease both}
+@keyframes in{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+input,button{font:inherit;width:100%;padding:13px;margin-top:10px;border-radius:12px;border:2px solid var(--green);background:var(--card);color:var(--text)}
+button{cursor:pointer;text-align:left}
+.main{background:var(--green);color:#fff;text-align:center}
+.ok{background:var(--green);color:#fff}
+.no{background:var(--red);border-color:var(--red);color:#fff}
+#coffee{position:fixed;right:0;bottom:env(safe-area-inset-bottom,0px);width:120px;transform:translateX(130%);transition:transform .7s ease;pointer-events:none}
+#coffee.show{transform:none}
+#say{position:fixed;right:118px;bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--card);border:2px solid var(--red);border-radius:14px;padding:8px 12px;opacity:0;transition:opacity .3s;pointer-events:none}
+#say.show{opacity:1}
+svg{display:block;max-width:100%;margin:auto}
+.shelf{border-bottom:8px solid #8a5a35;text-align:center;padding:8px;margin-top:20px}
+.lights{display:flex;justify-content:space-between;border-top:2px solid var(--green);margin:0 4px}
+.lights i{width:11px;height:16px;border-radius:50%;background:var(--gold);animation:tw 1.8s infinite alternate}
+.lights i:nth-child(3n){background:var(--red);animation-delay:.6s}
+.lights i:nth-child(3n+1){background:#3f8fd0;animation-delay:1.2s}
+.tw{animation:tw 1.5s infinite alternate}
+@keyframes tw{to{opacity:.35}}
+.flake{position:fixed;top:-20px;color:#9cc4d8;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,110vh) rotate(360deg)}}
+.card{border:2px solid var(--gold);box-shadow:0 0 0 5px var(--card),0 0 0 7px var(--red);position:relative}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<main id="app"></main>
+<div id="say" role="status">Выпей кофе!</div>
+<svg id="coffee" viewBox="0 0 120 190" aria-label="Мистер-кофе">
+ <path d="M50 12q-8-5 0-11M68 12q-8-5 0-11" stroke="#999" stroke-width="3" fill="none"/>
+ <path d="M38 17h44l-5 31H43z" fill="#b3293a"/><path d="M81 23q17 2-3 17" stroke="#b3293a" stroke-width="5" fill="none"/>
+ <circle cx="60" cy="76" r="29" fill="#efc29c"/>
+ <circle cx="49" cy="70" r="3.5" fill="#222"/><circle cx="71" cy="70" r="3.5" fill="#222"/>
+ <path d="M60 83q-11-8-27 5 15 9 27 0 12 9 27 0-16-13-27-5z" fill="#3b2417"/>
+ <path d="M20 190q2-78 40-84 38 6 40 84z" fill="#27344a"/>
+ <path d="M46 108l14 40 14-40z" fill="#fff"/>
+ <path d="M60 116l-13-7v15zm0 0l13-7v15z" fill="#b3293a"/>
+</svg>
+<script>
+// ===== МЕНЯЙ ЗДЕСЬ: вопрос, 3 варианта, номер правильного (0, 1 или 2) =====
+const Q=[
+["Мой любимый напиток?",["Кофе","Чай","Сок"],0],
+["Моё любимое время года?",["Лето","Зима","Осень"],1],
+["Мой любимый праздник?",["Новый год","День рождения","8 Марта"],0],
+["Что я выберу на ужин?",["Пиццу","Суши","Пельмени"],0],
+["Кошки или собаки?",["Кошки","Собаки","Никто"],0],
+["Идеальный выходной?",["Дома","В гостях","На природе"],0],
+["Мой любимый цвет?",["Чёрный","Зелёный","Красный"],1],
+["Что меня бесит?",["Опоздания","Шум","Будильник"],1],
+["Любимый жанр фильмов?",["Комедии","Ужасы","Фантастика"],0],
+["Куда я мечтаю поехать?",["Море","Горы","Япония"],1],
+["Мой перекус?",["Печенье","Фрукты","Бутерброд"],0],
+["Как я отвечаю на сообщения?",["Сразу","Через час","Через неделю"],0],
+["Что я хочу под ёлку?",["Технику","Деньги","Сюрприз"],2],
+["Моя суперсила?",["Юмор","Терпение","Пить кофе"],0]
+];
+const app=document.getElementById('app'),man=document.getElementById('coffee'),say=document.getElementById('say');
+let name='',i=0,score=0;
+const card=h=>{app.innerHTML='<div class="card">'+h+'</div>';scrollTo(0,0)};
+const dot=(x,y,c)=>'<circle cx="'+x+'" cy="'+y+'" r="8" fill="'+c+'"/><circle cx="'+(x-3)+'" cy="'+(y-3)+'" r="2.5" fill="#fff"/><path d="M'+(x-3)+' '+(y-11)+'h6v4h-6z" fill="#c9962a"/>';
+const gift=(x,y,w,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+w+'" rx="3" fill="'+c+'"/><path d="M'+(x+w/2)+' '+y+'v'+w+'M'+x+' '+(y+w/2)+'h'+w+'" stroke="#ffe27a" stroke-width="4"/><path d="M'+(x+w/2)+' '+y+'q-14-14-9-1zq14-14 9-1z" fill="#ffe27a"/>';
+function tree(w,extra){
+ return '<svg viewBox="0 0 '+(extra?420:300)+' 290" width="'+w+'" aria-label="Новогодняя ёлка"><ellipse cx="150" cy="277" rx="140" ry="11" fill="#cfe3ee"/><path d="M135 240h30v35h-30z" fill="#8a5a35"/><path d="M142 245v28M155 245v28" stroke="#5f3b20" stroke-width="3"/>'
+ +'<path d="M150 100L270 245q-30 12-60 0-30 14-60 0-30 14-60 0-30 12-60 0Z" fill="#1b5e46"/><path d="M150 60L235 175q-28 12-56 0-29 14-58 0-28 12-56 0Z" fill="#237354"/><path d="M150 25L205 100q-27 11-55 0-28 11-55 0Z" fill="#2c8862"/>'
+ +'<path d="M115 87q35 18 72-2M88 140q60 34 125-3M62 202q88 42 175-5" fill="none" stroke="#e0a82e" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round"/>'
+ +dot(125,88,'#d9465a')+dot(176,90,'#3f8fd0')+dot(98,150,'#e0a82e')+dot(203,153,'#d9465a')+dot(123,134,'#9b6bd3')+dot(70,229,'#d9465a')+dot(105,203,'#3f8fd0')+dot(198,201,'#e0a82e')+dot(233,228,'#9b6bd3')
+ +'<path class="tw" d="M150 2l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#ffcc33"/>'
+ +gift(32,248,30,'#b3293a')+gift(66,258,20,'#3f8fd0')+gift(215,252,26,'#9b6bd3')+gift(245,244,34,'#d9465a')+extra+'</svg>';
+}
+function shelf(){
+ return '<svg viewBox="0 0 300 150" width="300" aria-label="Особая полка Никиты"><path d="M10 12q70 30 140 0 70 30 140 0" fill="none" stroke="#237354" stroke-width="7"/>'+dot(45,26,'#d9465a')+dot(115,26,'#e0a82e')+dot(185,26,'#3f8fd0')+dot(255,26,'#d9465a')
+ +'<path d="M38 114v32l30-32zM262 114v32l-30-32z" fill="#5f3b20"/><rect x="8" y="102" width="284" height="14" rx="3" fill="#a56d40"/><path d="M20 107h90M150 111h120" stroke="#7a4c29" stroke-width="2"/>'
+ +gift(22,70,32,'#b3293a')+'<path d="M72 66h18v36H72z" fill="#f5ead2"/><path class="tw" d="M81 46q12 14 0 19-12-5 0-19z" fill="#ff9d2e"/>'
+ +'<path d="M128 48h44q0 30-22 32-22-2-22-32zM145 80h10v14h-10zM132 94h36v8h-36z" fill="#ffcc33"/><path d="M129 54q-18 3 4 19M171 54q18 3-4 19" fill="none" stroke="#ffcc33" stroke-width="4"/><text x="150" y="67" text-anchor="middle" font-size="18" fill="#7a4c29">★</text>'
+ +'<path d="M196 74h28v28h-28z" fill="#3f8fd0"/><path d="M224 80q14 8 0 16M204 68q-6-8 0-14M216 68q-6-8 0-14" fill="none" stroke="#3f8fd0" stroke-width="3"/><path d="M262 48l20 30h-10l14 24h-48l14-24h-10z" fill="#237354"/>'
+ +'<rect x="88" y="120" width="124" height="26" rx="6" fill="#ffcc33" stroke="#7a4c29" stroke-width="3"/><text x="150" y="138" text-anchor="middle" font-size="14" font-weight="bold" fill="#4a2c14">Полка Никиты</text></svg>';
+}
+for(let k=0;k<18;k++){const f=document.createElement('span');f.className='flake';f.textContent='❄';f.setAttribute('aria-hidden','true');f.style.cssText='left:'+Math.random()*95+'%;font-size:'+(9+Math.random()*12)+'px;animation-duration:'+(7+Math.random()*8)+'s;animation-delay:-'+Math.random()*12+'s';document.body.appendChild(f)}
+function start(){
+ i=0;score=0;man.classList.remove('show');say.classList.remove('show');
+ card('<h1>Насколько хорошо ты знаешь меня? Я Мистер-кофе!</h1><p>14 вопросов. Узнай, на какую ветку моей ёлки ты попадёшь.</p>'+tree(240,'')+'<input id="n" placeholder="Твоё имя" maxlength="30" aria-label="Твоё имя"><button class="main" id="go">Начать</button><p><small></small></p>');
+ const n=document.getElementById('n');
+ document.getElementById('go').onclick=()=>{name=n.value.trim();if(!name){n.placeholder='Сначала напиши имя';n.focus();return}if(name.toLowerCase()==='фыф3'){name='Мистер-кофе';score=Q.length;end();return}man.classList.add('show');ask()};
+}
+function ask(){
+ say.classList.remove('show');
+ const [q,a,r]=Q[i];
+ card('<small>Вопрос '+(i+1)+' из '+Q.length+'</small><h1>'+q+'</h1>'+a.map(x=>'<button class="a">'+x+'</button>').join(''));
+ const b=[...app.querySelectorAll('.a')];
+ b.forEach((el,k)=>el.onclick=()=>{
+  b.forEach(x=>x.disabled=true);
+  b[r].classList.add('ok');b[r].textContent+=' ✓';
+  if(k===r)score++;else{el.classList.add('no');el.textContent+=' ✗';say.classList.add('show')}
+  setTimeout(()=>{++i<Q.length?ask():end()},1600);
+ });
+}
+function end(){
+ say.classList.remove('show');man.classList.remove('show');
+ const nik=name.toLowerCase()==='никита';
+ // уровни: 0–5, 6–9, 10–12, 13–14
+ const lvl=score<=5?0:score<=9?1:score<=12?2:3;
+ const labels=['Плоха','Сойдёт','Не дотянул','Верхушка!'],spot=[[190,228],[175,172],[168,117],[158,65]];
+ card('<h1 id="t"></h1><p>Правильно: '+score+' из '+Q.length+'</p>'+tree(420,labels.map((l,k)=>{const [px,py]=spot[k];return '<path d="M292 '+py+'H'+(px+13)+'" stroke="#b3293a" stroke-width="3"/><path d="M'+(px+11)+' '+py+'l12-7v14z" fill="#b3293a"/><rect x="292" y="'+(py-15)+'" width="126" height="30" rx="8" fill="#0d3b2b"/><text x="355" y="'+(py+6)+'" text-anchor="middle" font-size="18" fill="#fff">'+l+'</text>'}).join('')+(nik?'':'<circle class="tw" cx="'+spot[lvl][0]+'" cy="'+spot[lvl][1]+'" r="10" fill="#ffe27a" stroke="#b3293a" stroke-width="4"/>'))+(nik?shelf():'')+'<button class="main" id="again">Пройти ещё раз</button>');
+ document.getElementById('t').textContent=name+(nik?', у тебя своя полка!':': '+labels[lvl]);
+ document.getElementById('again').onclick=start;
+ finish(nik,lvl);
+}
+const SPOT=[[190,228],[175,172],[168,117],[158,65]],NAMES=['Плоха','Сойдёт','Не дотянул','Верхушка!'];
+let db=null,me=null,players=[],status='Загружаю шары участников…';
+const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;if(parent)parent.appendChild(e);return e};
+(async()=>{try{
+ db=await window.claude?.use('db');const u=await window.claude?.use('user');me=u&&await u.id();
+ if(!db||!me){db=null;status='Общие шары пока не подключены: нужна база данных.';draw();return}
+ db.collection('players').onSnapshot(s=>{players=s.docs.map(d=>({id:d.id,...d.data()}));status='';draw()},()=>{status='Не удалось загрузить участников.';draw()});
+}catch(e){db=null;status='Не удалось загрузить участников.';draw()}})();
+async function save(patch){
+ const ref=db.doc('players/'+me),s=await ref.get();
+ await ref.set({...(s.exists?s.data():{}),...patch});
+}
+async function finish(nik,lvl){
+ const box=document.createElement('div');box.id='board';
+ box.innerHTML='<h2>Кто уже прошёл</h2><p id="st"></p><div id="list"></div>';
+ app.firstChild.insertBefore(box,document.getElementById('again'));
+ const result={name,score,lvl,nik};
+ draw();
+ for(let t=0;t<20&&!db;t++)await new Promise(r=>setTimeout(r,500));
+ if(db)try{await save(result)}catch(e){status='Твой шар не сохранился.';draw()}
+}
+function draw(){
+ const box=document.getElementById('board');if(!box)return;
+ const q=s=>box.querySelector(s),list=q('#list');
+ q('#st').textContent=status||(players.length?'':'Пока нет ни одного шара.');
+ list.textContent='';
+ const svg=app.querySelector('svg'),NS='http://www.w3.org/2000/svg';
+ svg.querySelector('.balls')?.remove();
+ const g=svg.appendChild(document.createElementNS(NS,'g'));g.setAttribute('class','balls');
+ const dx=[[-25,-50,-75,-100,22,44],[-23,-46,-69,22],[-21,-42,21],[-19,14]],used=[0,0,0,0];
+ players.forEach(p=>{
+  const lvl=[0,1,2,3].includes(p.lvl)?p.lvl:0,who=String(p.name||'Гость').slice(0,30);
+  el('p','● '+who+(p.id===me?' (ты)':'')+': '+(p.nik?'на особой полке':NAMES[lvl])+', '+Number(p.score||0)+' из '+Q.length,list);
+  if(p.nik)return;
+  const i=used[lvl]++,x=SPOT[lvl][0]+dx[lvl][i%dx[lvl].length],y=SPOT[lvl][1]+Math.floor(i/dx[lvl].length)%2*14;
+  const c=g.appendChild(document.createElementNS(NS,'circle'));
+  Object.entries({cx:x,cy:y,r:10,fill:['#d9465a','#3f8fd0','#9b6bd3','#e0a82e'][i%4],stroke:'#fff','stroke-width':2}).forEach(a=>c.setAttribute(...a));
+  const t=g.appendChild(document.createElementNS(NS,'text'));
+  t.textContent=who[0].toUpperCase();
+  Object.entries({x,y:y+4,'text-anchor':'middle','font-size':12,fill:'#fff'}).forEach(a=>t.setAttribute(...a));
+ });
+}
+start();
+</script>
+</body>
+</html>
